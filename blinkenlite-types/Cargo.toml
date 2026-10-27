@@ -1,0 +1,11 @@
+[package]
+name = "blinkenlite-types"
+version = "0.1.0"
+edition = "2024"
+
+[features]
+defmt = ["dep:defmt"]
+
+[dependencies]
+defmt = { version = "1.0.1", optional = true }
+rgb = { version = "0.8.53", features = ["defmt-03"] }

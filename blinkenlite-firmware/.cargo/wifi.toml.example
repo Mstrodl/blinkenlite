@@ -1,0 +1,3 @@
+[env]
+WIFI_NETWORK = "test"
+WIFI_PASSWORD = "password"

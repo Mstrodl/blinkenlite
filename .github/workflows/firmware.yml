@@ -1,0 +1,63 @@
+name: Firmware
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+
+jobs:
+  clippy_check:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: thumbv8m.main-none-eabi
+          toolchain: stable
+          components: clippy
+      - run: cp blinkenlite-firmware/.cargo/wifi.toml.example blinkenlite-firmware/.cargo/wifi.toml
+      - run: cd blinkenlite-firmware && cargo clippy
+  # Actually checks all components, not just firmware
+  rustmt_check:
+    name: Code Style
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: true
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+      - uses: actions-rust-lang/rustfmt@v1
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Setup Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          target: thumbv8m.main-none-eabi
+
+      - name: Install cargo-make
+        run: cargo install cargo-make --git https://github.com/Mstrodl/cargo-make.git --rev f41e049039d297f4faaf10252d29e9fe21f53869
+
+      - run: cp blinkenlite-firmware/.cargo/wifi.toml.example blinkenlite-firmware/.cargo/wifi.toml
+
+      - name: Build UF2
+        run: cd blinkenlite-firmware && cargo make -p release archive
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            blinkenlite-firmware/dist/*

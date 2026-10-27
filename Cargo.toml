@@ -1,0 +1,17 @@
+[workspace]
+members = [
+    "blinkenlite-cli",
+    "blinkenlite-firmware",
+    "blinkenlite-types",
+]
+resolver = "3"
+
+[profile.release]
+debug = 2
+
+#[profile.dev]
+#opt-level = 1
+
+[profile.wasm]
+inherits = "release"
+opt-level = "s"
